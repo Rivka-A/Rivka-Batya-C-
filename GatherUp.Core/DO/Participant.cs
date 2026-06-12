@@ -1,15 +1,12 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 
 namespace GatherUp.Core.DO
 {
     public class Participant : Person
     {
+        [SetsRequiredMembers]
+        public Participant() { }
+
         public bool? IsAttending { get; set; } = null;
         public bool HasPaid { get; set; } = false;
         public decimal AmountContributed { get; set; } = 0.0m;
