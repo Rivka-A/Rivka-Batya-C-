@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GatherUp.Core", "GatherUp.C
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GatherUp.Infrastructure", "GatherUp.Infrastructure\GatherUp.Infrastructure.csproj", "{2F1E06CC-DA45-4738-AF9D-25B2EE5F4172}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GatherUp.BL", "GatherUp.BL\GatherUp.BL.csproj", "{A3C2D1E4-5F6B-7890-ABCD-EF1234567890}"
+EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "GatherUp.Tests", "GatherUp.Tests\GatherUp.Tests.csproj", "{E1867382-AEB0-49F9-8600-007811D1BDC5}"
 EndProject
 Global
@@ -23,6 +25,10 @@ Global
 		{2F1E06CC-DA45-4738-AF9D-25B2EE5F4172}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2F1E06CC-DA45-4738-AF9D-25B2EE5F4172}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2F1E06CC-DA45-4738-AF9D-25B2EE5F4172}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A3C2D1E4-5F6B-7890-ABCD-EF1234567890}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A3C2D1E4-5F6B-7890-ABCD-EF1234567890}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A3C2D1E4-5F6B-7890-ABCD-EF1234567890}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A3C2D1E4-5F6B-7890-ABCD-EF1234567890}.Release|Any CPU.Build.0 = Release|Any CPU
 		{E1867382-AEB0-49F9-8600-007811D1BDC5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
 		{E1867382-AEB0-49F9-8600-007811D1BDC5}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{E1867382-AEB0-49F9-8600-007811D1BDC5}.Release|Any CPU.ActiveCfg = Release|Any CPU

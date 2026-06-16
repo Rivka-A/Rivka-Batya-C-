@@ -10,6 +10,6 @@ namespace GatherUp.Core.DO
         public bool? IsAttending { get; set; } = null;
         public bool HasPaid { get; set; } = false;
         public decimal AmountContributed { get; set; } = 0.0m;
-        public List<string> MailingPreferences { get; set; } = new List<string>();
+        public List<NotificationPreference> MailingPreferences { get; set; } = new List<NotificationPreference>();
     }
 }

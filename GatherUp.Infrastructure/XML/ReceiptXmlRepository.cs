@@ -24,7 +24,7 @@ namespace GatherUp.Infrastructure.XML
 
         public new void Add(ReceiptDetails receipt)
         {
-            string originalFileName = Path.GetFileName(receipt.FilePath); // משתמשים ב-FilePath המקורי
+            string originalFileName = Path.GetFileName(receipt.FilePath);
             string destPath = Path.Combine(_receiptsFolder, $"{receipt.Id}_{originalFileName}");
             if (File.Exists(receipt.FilePath))
             {
@@ -35,8 +35,8 @@ namespace GatherUp.Infrastructure.XML
                 new XAttribute("Id", receipt.Id),
                 new XElement("ReceiptNumber", receipt.ReceiptNumber),
                 new XElement("Amount", receipt.Amount),
-                new XElement("Date", receipt.Date.ToString("o")), // שמירת תאריך בפורמט סטנדרטי
-                new XElement("FilePath", destPath) // שומרים את הנתב החדש לפרויקט!
+                new XElement("Date", receipt.Date.ToString("o")),
+                new XElement("FilePath", destPath)
             );
 
             XmlDocManager.AddElement(_filePath, "ReceiptDetailsList", element);
@@ -54,7 +54,7 @@ namespace GatherUp.Infrastructure.XML
                 ReceiptNumber = (string?)element.Element("ReceiptNumber") ?? string.Empty,
                 Amount = (decimal?)element.Element("Amount") ?? 0,
                 Date = (DateTime?)element.Element("Date") ?? DateTime.Now,
-                FilePath = (string?)element.Element("FilePath") ?? string.Empty // אל תשכחי להחזיר גם את הנתב המשוחזר
+                FilePath = (string?)element.Element("FilePath") ?? string.Empty
             };
         }
 
