@@ -1,5 +1,6 @@
 using GatherUp.BL.Events;
 using GatherUp.Core.DO;
+using GatherUp.Core.Exceptions;
 using GatherUp.Core.interfaces;
 
 namespace GatherUp.BL.Services;
@@ -24,10 +25,14 @@ public class ParticipantService
 
     public void AddParticipantToEvent(Participant participant, int eventId)
     {
+        if (string.IsNullOrWhiteSpace(participant.Name) || string.IsNullOrWhiteSpace(participant.Email))
+            throw new InvalidInputException("שם ואימייל של המשתתף הם שדות חובה.");
+
+        var ev = _eventRepo.GetById(eventId) ?? throw new NotFoundException("אירוע", eventId);
+
         _participantRepo.Add(participant);
 
-        var ev = _eventRepo.GetById(eventId);
-        if (ev != null && !ev.ParticipantIds.Contains(participant.Id))
+        if (!ev.ParticipantIds.Contains(participant.Id))
         {
             ev.ParticipantIds.Add(participant.Id);
             _eventRepo.Update(ev);
@@ -36,8 +41,7 @@ public class ParticipantService
 
     public void UpdateNotificationPreferences(int participantId, List<NotificationPreference> preferences)
     {
-        var participant = _participantRepo.GetById(participantId);
-        if (participant == null) return;
+        var participant = _participantRepo.GetById(participantId) ?? throw new NotFoundException("משתתף", participantId);
 
         participant.MailingPreferences = preferences;
         _participantRepo.Update(participant);
@@ -45,19 +49,16 @@ public class ParticipantService
 
     public void ConfirmAttendance(int participantId, bool isAttending)
     {
-        var participant = _participantRepo.GetById(participantId);
-        if (participant == null) return;
+        var participant = _participantRepo.GetById(participantId) ?? throw new NotFoundException("משתתף", participantId);
 
         participant.IsAttending = isAttending;
         _participantRepo.Update(participant);
-
         ParticipantConfirmed?.Invoke(this, new ParticipantConfirmedEventArgs(participant, isAttending));
     }
 
     public async Task SendInvitationsToUnansweredAsync(int eventId, string invitationLink)
     {
-        var ev = _eventRepo.GetById(eventId);
-        if (ev == null) return;
+        var ev = _eventRepo.GetById(eventId) ?? throw new NotFoundException("אירוע", eventId);
 
         var tasks = _participantRepo.GetAll()
             .Where(p => ev.ParticipantIds.Contains(p.Id) && p.IsAttending == null)
@@ -71,8 +72,7 @@ public class ParticipantService
 
     public async Task NotifyParticipantsByPreferenceAsync(int eventId, NotificationPreference type, string subject, string message)
     {
-        var ev = _eventRepo.GetById(eventId);
-        if (ev == null) return;
+        var ev = _eventRepo.GetById(eventId) ?? throw new NotFoundException("אירוע", eventId);
 
         var tasks = _participantRepo.GetAll()
             .Where(p => ev.ParticipantIds.Contains(p.Id) && p.MailingPreferences.Contains(type))

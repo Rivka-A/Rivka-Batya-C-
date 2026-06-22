@@ -1,4 +1,5 @@
 using GatherUp.Core.DO;
+using GatherUp.Core.Exceptions;
 using GatherUp.Core.interfaces;
 
 namespace GatherUp.BL.Services;
@@ -30,8 +31,11 @@ public class UserService
 
     public void RegisterManager(int id, string name, string email)
     {
-        var exists = _managerRepo.GetAll().Any(m => m.Email == email);
-        if (exists) throw new InvalidOperationException("משתמש עם מייל זה כבר קיים.");
+        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(email))
+            throw new InvalidInputException("שם ואימייל הם שדות חובה.");
+
+        if (_managerRepo.GetAll().Any(m => m.Email == email))
+            throw new DuplicateEntityException("מנהל", email);
 
         _managerRepo.Add(new EventManager { Id = id, Name = name, Email = email });
     }

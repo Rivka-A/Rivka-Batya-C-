@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>GatherUp – משתתפים</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+    <a href="dashboard.html">בית</a>
+    <a href="events.html">אירועים</a>
+    <a href="participants.html" class="active">משתתפים</a>
+    <a href="polls.html">סקרים</a>
+    <a href="finance.html">כספים</a>
+    <span class="logo">GatherUp</span>
+    <button onclick="logout()" style="margin-right:8px;background:#e74c3c;padding:6px 14px">יציאה</button>
+</nav>
+<div class="container">
+    <h1>ניהול משתתפים</h1>
+
+    <div class="card">
+        <h2 style="margin-bottom:16px;font-size:16px">משתתפי אירוע</h2>
+        <div class="row">
+            <div><label>מזהה אירוע</label><input type="number" id="list-event-id" placeholder="501"></div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:14px">
+                <button onclick="loadParticipants()">טען משתתפים</button>
+            </div>
+        </div>
+        <div id="participants-table"></div>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-bottom:16px;font-size:16px">הוספת משתתף לאירוע <span style="font-size:12px;color:#888">(מנהל בלבד)</span></h2>
+        <div class="row">
+            <div><label>מזהה אירוע</label><input type="number" id="add-event-id"></div>
+            <div><label>מזהה משתתף</label><input type="number" id="add-id"></div>
+        </div>
+        <div class="row">
+            <div><label>שם</label><input type="text" id="add-name"></div>
+            <div><label>אימייל</label><input type="email" id="add-email"></div>
+        </div>
+        <button class="success" onclick="addParticipant()">הוסף משתתף</button>
+        <div class="msg" id="msg-add"></div>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-bottom:16px;font-size:16px">אישור הגעה</h2>
+        <div class="row">
+            <div><label>מזהה משתתף</label><input type="number" id="confirm-id"></div>
+            <div>
+                <label>אישור הגעה</label>
+                <select id="confirm-status">
+                    <option value="true">מגיע</option>
+                    <option value="false">לא מגיע</option>
+                </select>
+            </div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:14px">
+                <button onclick="confirmAttendance()">עדכן</button>
+            </div>
+        </div>
+        <div class="msg" id="msg-confirm"></div>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-bottom:16px;font-size:16px">שליחת הזמנות לשאינם ענו <span style="font-size:12px;color:#888">(מנהל בלבד)</span></h2>
+        <div class="row">
+            <div><label>מזהה אירוע</label><input type="number" id="inv-event-id"></div>
+            <div><label>קישור להזמנה</label><input type="text" id="inv-link" placeholder="https://..."></div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:14px">
+                <button onclick="sendInvitations()">שלח הזמנות</button>
+            </div>
+        </div>
+        <div class="msg" id="msg-inv"></div>
+    </div>
+</div>
+<script src="api.js"></script>
+<script>
+    requireAuth();
+
+    async function loadParticipants() {
+        const id = document.getElementById('list-event-id').value;
+        const res = await apiFetch(`/api/participants/by-event/${id}`);
+        const data = await res.json();
+        const el = document.getElementById('participants-table');
+        if (!res.ok) { el.innerHTML = `<div class="msg err">${data.error || 'שגיאה'}</div>`; return; }
+        if (!data.length) { el.innerHTML = '<p style="color:#888;margin-top:8px">אין משתתפים.</p>'; return; }
+        el.innerHTML = `<table><tr><th>מזהה</th><th>שם</th><th>אימייל</th><th>הגעה</th><th>שילם</th></tr>
+            ${data.map(p => `<tr><td>${p.id}</td><td>${p.name}</td><td>${p.email}</td>
+            <td>${p.isAttending === null ? 'לא ענה' : p.isAttending ? '✅' : '❌'}</td>
+            <td>${p.hasPaid ? '✅' : '❌'}</td></tr>`).join('')}</table>`;
+    }
+
+    async function addParticipant() {
+        const msg = document.getElementById('msg-add');
+        const eventId = document.getElementById('add-event-id').value;
+        const body = {
+            id: +document.getElementById('add-id').value,
+            name: document.getElementById('add-name').value,
+            email: document.getElementById('add-email').value
+        };
+        const res = await apiFetch(`/api/participants/add-to-event/${eventId}`, 'POST', body);
+        if (res.ok) showMsg(msg, 'המשתתף נוסף בהצלחה!');
+        else { const d = await res.json(); showMsg(msg, d.error || 'שגיאה', true); }
+    }
+
+    async function confirmAttendance() {
+        const msg = document.getElementById('msg-confirm');
+        const id = document.getElementById('confirm-id').value;
+        const isAttending = document.getElementById('confirm-status').value === 'true';
+        const res = await apiFetch(`/api/participants/${id}/confirm`, 'PUT', isAttending);
+        if (res.ok) showMsg(msg, 'הסטטוס עודכן בהצלחה!');
+        else { const d = await res.json(); showMsg(msg, d.error || 'שגיאה', true); }
+    }
+
+    async function sendInvitations() {
+        const msg = document.getElementById('msg-inv');
+        const eventId = document.getElementById('inv-event-id').value;
+        const link = document.getElementById('inv-link').value;
+        const res = await apiFetch(`/api/participants/by-event/${eventId}/send-invitations`, 'POST', link);
+        if (res.ok) showMsg(msg, 'ההזמנות נשלחו!');
+        else { const d = await res.json(); showMsg(msg, d.error || 'שגיאה', true); }
+    }
+</script>
+</body>
+</html>

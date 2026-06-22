@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>GatherUp – אירועים</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+    <a href="dashboard.html">בית</a>
+    <a href="events.html" class="active">אירועים</a>
+    <a href="participants.html">משתתפים</a>
+    <a href="polls.html">סקרים</a>
+    <a href="finance.html">כספים</a>
+    <span class="logo">GatherUp</span>
+    <button onclick="logout()" style="margin-right:8px;background:#e74c3c;padding:6px 14px">יציאה</button>
+</nav>
+<div class="container">
+    <h1>ניהול אירועים</h1>
+
+    <div class="card" id="section-view">
+        <h2 style="margin-bottom:16px;font-size:16px">צפייה באירוע לפי מזהה</h2>
+        <div class="row">
+            <div><label>מזהה אירוע</label><input type="number" id="view-id" placeholder="501"></div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:14px">
+                <button onclick="loadEvent()">טען אירוע</button>
+            </div>
+        </div>
+        <div id="event-details"></div>
+    </div>
+
+    <div class="card" id="section-create">
+        <h2 style="margin-bottom:16px;font-size:16px">יצירת אירוע חדש <span style="font-size:12px;color:#888">(מנהל בלבד)</span></h2>
+        <div class="row">
+            <div><label>מזהה</label><input type="number" id="c-id"></div>
+            <div><label>כותרת</label><input type="text" id="c-title"></div>
+        </div>
+        <div class="row">
+            <div><label>תיאור</label><input type="text" id="c-desc"></div>
+            <div><label>מיקום</label><input type="text" id="c-location"></div>
+        </div>
+        <div class="row">
+            <div><label>תאריך</label><input type="date" id="c-date"></div>
+            <div><label>מזהה מנהל</label><input type="number" id="c-manager"></div>
+            <div><label>מזהה מארח</label><input type="number" id="c-host"></div>
+        </div>
+        <button class="success" onclick="createEvent()">צור אירוע</button>
+        <div class="msg" id="msg-create"></div>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-bottom:16px;font-size:16px">שליחת הודעה לכל המשתתפים</h2>
+        <div class="row">
+            <div><label>מזהה אירוע</label><input type="number" id="n-id"></div>
+            <div><label>נושא</label><input type="text" id="n-subject"></div>
+        </div>
+        <label>הודעה</label>
+        <textarea id="n-message" rows="3"></textarea>
+        <button onclick="notifyAll()">שלח הודעה</button>
+        <div class="msg" id="msg-notify"></div>
+    </div>
+</div>
+<script src="api.js"></script>
+<script>
+    requireAuth();
+
+    async function loadEvent() {
+        const id = document.getElementById('view-id').value;
+        const res = await apiFetch(`/api/events/${id}`);
+        const data = await res.json();
+        const el = document.getElementById('event-details');
+        if (!res.ok) { el.innerHTML = `<div class="msg err">${data.error || 'לא נמצא'}</div>`; return; }
+        el.innerHTML = `
+            <table><tr><th>שדה</th><th>ערך</th></tr>
+            <tr><td>מזהה</td><td>${data.id}</td></tr>
+            <tr><td>כותרת</td><td>${data.title}</td></tr>
+            <tr><td>תיאור</td><td>${data.description}</td></tr>
+            <tr><td>תאריך</td><td>${new Date(data.date).toLocaleDateString('he-IL')}</td></tr>
+            <tr><td>מיקום</td><td>${data.location}</td></tr>
+            <tr><td>מנהל</td><td>${data.managerId}</td></tr>
+            <tr><td>מארח</td><td>${data.hostId}</td></tr>
+            <tr><td>משתתפים</td><td>${data.participantIds?.join(', ')}</td></tr>
+            </table>`;
+    }
+
+    async function createEvent() {
+        const msg = document.getElementById('msg-create');
+        const body = {
+            id: +document.getElementById('c-id').value,
+            title: document.getElementById('c-title').value,
+            description: document.getElementById('c-desc').value,
+            location: document.getElementById('c-location').value,
+            date: document.getElementById('c-date').value,
+            managerId: +document.getElementById('c-manager').value,
+            hostId: +document.getElementById('c-host').value,
+            participantIds: [], vendorIds: [], pollIds: []
+        };
+        const res = await apiFetch('/api/events', 'POST', body);
+        if (res.ok) showMsg(msg, 'האירוע נוצר בהצלחה!');
+        else { const d = await res.json(); showMsg(msg, d.error || 'שגיאה', true); }
+    }
+
+    async function notifyAll() {
+        const msg = document.getElementById('msg-notify');
+        const id = document.getElementById('n-id').value;
+        const body = { subject: document.getElementById('n-subject').value, message: document.getElementById('n-message').value };
+        const res = await apiFetch(`/api/events/${id}/notify-all`, 'POST', body);
+        if (res.ok) showMsg(msg, 'ההודעה נשלחה לכל המשתתפים.');
+        else { const d = await res.json(); showMsg(msg, d.error || 'שגיאה', true); }
+    }
+</script>
+</body>
+</html>

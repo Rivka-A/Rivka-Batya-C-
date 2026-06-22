@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>GatherUp – כניסה</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        body { display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .login-card { width: 360px; }
+        .login-card h1 { text-align: center; margin-bottom: 24px; }
+        .brand { text-align: center; font-size: 28px; font-weight: bold; color: #3498db; margin-bottom: 8px; }
+    </style>
+</head>
+<body>
+<div class="card login-card">
+    <div class="brand">GatherUp</div>
+    <h1>כניסה למערכת</h1>
+    <label>אימייל</label>
+    <input type="email" id="email" placeholder="your@email.com">
+    <label>סיסמה</label>
+    <input type="password" id="password" placeholder="סיסמה">
+    <button onclick="login()" style="width:100%">כניסה</button>
+    <div class="msg" id="msg"></div>
+</div>
+<script src="api.js"></script>
+<script>
+    if (getToken()) location.href = '/dashboard.html';
+
+    async function login() {
+        const email = document.getElementById('email').value.trim();
+        const password = document.getElementById('password').value.trim();
+        const msg = document.getElementById('msg');
+
+        if (!email || !password) return showMsg(msg, 'נא למלא את כל השדות.', true);
+
+        const res = await apiFetch('/api/auth/login', 'POST', { email, password });
+        const data = await res.json();
+
+        if (!res.ok) return showMsg(msg, data.error || 'פרטים שגויים.', true);
+
+        setToken(data.token);
+        location.href = '/dashboard.html';
+    }
+
+    document.addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+</script>
+</body>
+</html>

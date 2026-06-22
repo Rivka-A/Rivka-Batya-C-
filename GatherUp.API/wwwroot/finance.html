@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>GatherUp – כספים</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<nav>
+    <a href="dashboard.html">בית</a>
+    <a href="events.html">אירועים</a>
+    <a href="participants.html">משתתפים</a>
+    <a href="polls.html">סקרים</a>
+    <a href="finance.html" class="active">כספים</a>
+    <span class="logo">GatherUp</span>
+    <button onclick="logout()" style="margin-right:8px;background:#e74c3c;padding:6px 14px">יציאה</button>
+</nav>
+<div class="container">
+    <h1>מודול כספים</h1>
+
+    <div class="card">
+        <h2 style="margin-bottom:16px;font-size:16px">סיכום תקציב אירוע</h2>
+        <div class="row">
+            <div><label>מזהה אירוע</label><input type="number" id="sum-event-id" placeholder="501"></div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:14px">
+                <button onclick="loadSummary()">טען סיכום</button>
+            </div>
+        </div>
+        <div id="summary-area"></div>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-bottom:16px;font-size:16px">רישום תשלום משתתף</h2>
+        <div class="row">
+            <div><label>מזהה משתתף</label><input type="number" id="pay-p-id"></div>
+            <div><label>סכום (₪)</label><input type="number" id="pay-amount" step="0.01"></div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:14px">
+                <button class="success" onclick="registerPayment()">רשום תשלום</button>
+            </div>
+        </div>
+        <div class="msg" id="msg-pay"></div>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-bottom:16px;font-size:16px">הוספת חוב לספק</h2>
+        <div class="row">
+            <div><label>מזהה ספק</label><input type="number" id="vd-v-id"></div>
+            <div><label>סכום (₪)</label><input type="number" id="vd-amount" step="0.01"></div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:14px">
+                <button onclick="addVendorDebt()">הוסף חוב</button>
+            </div>
+        </div>
+        <div class="msg" id="msg-vd"></div>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-bottom:16px;font-size:16px">שליחת תזכורות תשלום <span style="font-size:12px;color:#888">(לנוכחים שלא שילמו)</span></h2>
+        <div class="row">
+            <div><label>מזהה אירוע</label><input type="number" id="rem-event-id"></div>
+            <div><label>פרטי חשבון בנק</label><input type="text" id="rem-bank"></div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:14px">
+                <button onclick="sendReminders()">שלח תזכורות</button>
+            </div>
+        </div>
+        <div class="msg" id="msg-rem"></div>
+    </div>
+</div>
+<script src="api.js"></script>
+<script>
+    requireAuth();
+
+    async function loadSummary() {
+        const id = document.getElementById('sum-event-id').value;
+        const res = await apiFetch(`/api/financial/summary/${id}`);
+        const data = await res.json();
+        const el = document.getElementById('summary-area');
+        if (!res.ok) { el.innerHTML = `<div class="msg err">${data.error || 'שגיאה'}</div>`; return; }
+        el.innerHTML = `
+            <table>
+                <tr><th>סה"כ הכנסות</th><td>₪${data.totalIncome}</td></tr>
+                <tr><th>סה"כ הוצאות</th><td>₪${data.totalExpenses}</td></tr>
+                <tr><th>מאזן</th><td style="font-weight:bold;color:${data.balance >= 0 ? '#27ae60' : '#e74c3c'}">₪${data.balance}</td></tr>
+                <tr><th>משתתפים ששילמו</th><td>${data.paidParticipants?.map(p => p.name).join(', ') || '–'}</td></tr>
+                <tr><th>ספקים</th><td>${data.vendors?.map(v => `${v.name} (₪${v.amountOwed})`).join(', ') || '–'}</td></tr>
+            </table>`;
+    }
+
+    async function registerPayment() {
+        const msg = document.getElementById('msg-pay');
+        const id = document.getElementById('pay-p-id').value;
+        const amount = +document.getElementById('pay-amount').value;
+        const res = await apiFetch(`/api/financial/payment/${id}`, 'POST', amount);
+        if (res.ok) showMsg(msg, 'התשלום נרשם בהצלחה!');
+        else { const d = await res.json(); showMsg(msg, d.error || 'שגיאה', true); }
+    }
+
+    async function addVendorDebt() {
+        const msg = document.getElementById('msg-vd');
+        const id = document.getElementById('vd-v-id').value;
+        const amount = +document.getElementById('vd-amount').value;
+        const res = await apiFetch(`/api/financial/vendor-debt/${id}`, 'POST', amount);
+        if (res.ok) showMsg(msg, 'החוב נרשם בהצלחה!');
+        else { const d = await res.json(); showMsg(msg, d.error || 'שגיאה', true); }
+    }
+
+    async function sendReminders() {
+        const msg = document.getElementById('msg-rem');
+        const id = document.getElementById('rem-event-id').value;
+        const bank = document.getElementById('rem-bank').value;
+        const res = await apiFetch(`/api/financial/reminders/${id}`, 'POST', bank);
+        if (res.ok) showMsg(msg, 'התזכורות נשלחו!');
+        else { const d = await res.json(); showMsg(msg, d.error || 'שגיאה', true); }
+    }
+</script>
+</body>
+</html>

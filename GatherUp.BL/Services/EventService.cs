@@ -1,5 +1,6 @@
 using GatherUp.BL.Events;
 using GatherUp.Core.DO;
+using GatherUp.Core.Exceptions;
 using GatherUp.Core.interfaces;
 
 namespace GatherUp.BL.Services;
@@ -30,13 +31,18 @@ public class EventService
 
     public void CreateEvent(Event newEvent)
     {
+        if (string.IsNullOrWhiteSpace(newEvent.Title))
+            throw new InvalidInputException("כותרת האירוע אינה יכולה להיות ריקה.");
+
         _eventRepo.Add(newEvent);
     }
 
     public void UpdateEvent(Event updatedEvent, string changeDescription)
     {
-        _eventRepo.Update(updatedEvent);
+        if (_eventRepo.GetById(updatedEvent.Id) is null)
+            throw new NotFoundException("אירוע", updatedEvent.Id);
 
+        _eventRepo.Update(updatedEvent);
         EventUpdated?.Invoke(this, new EventUpdatedEventArgs(updatedEvent, changeDescription));
     }
 
@@ -54,8 +60,7 @@ public class EventService
 
     public async Task NotifyAllParticipantsAsync(int eventId, string subject, string message)
     {
-        var ev = _eventRepo.GetById(eventId);
-        if (ev == null) return;
+        var ev = _eventRepo.GetById(eventId) ?? throw new NotFoundException("אירוע", eventId);
 
         var tasks = _participantRepo.GetAll()
             .Where(p => ev.ParticipantIds.Contains(p.Id))
@@ -66,11 +71,8 @@ public class EventService
 
     public async Task SendHostInvitationAsync(int eventId, string invitationContent)
     {
-        var ev = _eventRepo.GetById(eventId);
-        if (ev == null) return;
-
-        var host = _hostRepo.GetById(ev.HostId);
-        if (host == null) return;
+        var ev = _eventRepo.GetById(eventId) ?? throw new NotFoundException("אירוע", eventId);
+        var host = _hostRepo.GetById(ev.HostId) ?? throw new NotFoundException("מארח", ev.HostId);
 
         await _emailService.SendAsync(host.Email, "הזמנה לאירוע", invitationContent);
     }

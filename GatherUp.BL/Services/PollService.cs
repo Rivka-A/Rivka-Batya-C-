@@ -1,5 +1,6 @@
 using GatherUp.BL.Events;
 using GatherUp.Core.DO;
+using GatherUp.Core.Exceptions;
 using GatherUp.Core.interfaces;
 
 namespace GatherUp.BL.Services;
@@ -28,6 +29,14 @@ public class PollService
 
     public void CreatePoll(int eventId, string title, string? description, List<PollQuestion> questions)
     {
+        if (string.IsNullOrWhiteSpace(title))
+            throw new InvalidInputException("כותרת הסקר אינה יכולה להיות ריקה.");
+
+        if (questions == null || questions.Count == 0)
+            throw new InvalidInputException("סקר חייב להכיל לפחות שאלה אחת.");
+
+        var ev = _eventRepo.GetById(eventId) ?? throw new NotFoundException("אירוע", eventId);
+
         var poll = new Poll
         {
             Id = _pollRepo.GetAll().Any() ? _pollRepo.GetAll().Max(p => p.Id) + 1 : 1,
@@ -37,24 +46,20 @@ public class PollService
         };
 
         _pollRepo.Add(poll);
-
-        var ev = _eventRepo.GetById(eventId);
-        if (ev != null)
-        {
-            ev.PollIds.Add(poll.Id);
-            _eventRepo.Update(ev);
-        }
-
+        ev.PollIds.Add(poll.Id);
+        _eventRepo.Update(ev);
         PollCreated?.Invoke(this, new PollCreatedEventArgs(poll));
     }
 
     public void SubmitVote(int pollId, int questionId, int participantId, string answer)
     {
-        var poll = _pollRepo.GetById(pollId);
-        if (poll == null) return;
+        var poll = _pollRepo.GetById(pollId) ?? throw new NotFoundException("סקר", pollId);
 
-        var question = poll.Questions.FirstOrDefault(q => q.Id == questionId);
-        if (question == null || !question.Options.Contains(answer)) return;
+        var question = poll.Questions.FirstOrDefault(q => q.Id == questionId)
+            ?? throw new NotFoundException("שאלה", questionId);
+
+        if (!question.Options.Contains(answer))
+            throw new InvalidInputException($"התשובה '{answer}' אינה אופציה חוקית בשאלה זו.");
 
         var existing = question.ParticipantResponses.FirstOrDefault(r => r.ParticipantId == participantId);
         if (existing != null)
@@ -68,8 +73,7 @@ public class PollService
 
     public IEnumerable<PollResult> GetPollResults(int pollId)
     {
-        var poll = _pollRepo.GetById(pollId);
-        if (poll == null) return [];
+        var poll = _pollRepo.GetById(pollId) ?? throw new NotFoundException("סקר", pollId);
 
         return poll.Questions.Select(q =>
         {

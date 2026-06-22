@@ -1,5 +1,6 @@
 using GatherUp.BL.Events;
 using GatherUp.Core.DO;
+using GatherUp.Core.Exceptions;
 using GatherUp.Core.interfaces;
 
 namespace GatherUp.BL.Services;
@@ -36,20 +37,23 @@ public class FinanceService
 
     public void RegisterPayment(int participantId, decimal amount)
     {
-        var participant = _participantRepo.GetById(participantId);
-        if (participant == null) return;
+        if (amount <= 0)
+            throw new InvalidInputException("סכום התשלום חייב להיות גדול מאפס.");
+
+        var participant = _participantRepo.GetById(participantId) ?? throw new NotFoundException("משתתף", participantId);
 
         participant.HasPaid = true;
         participant.AmountContributed += amount;
         _participantRepo.Update(participant);
-
         PaymentReceived?.Invoke(this, new PaymentReceivedEventArgs(participant, amount));
     }
 
     public void AddVendorDebt(int vendorId, decimal amount)
     {
-        var vendor = _vendorRepo.GetById(vendorId);
-        if (vendor == null) return;
+        if (amount <= 0)
+            throw new InvalidInputException("סכום החוב חייב להיות גדול מאפס.");
+
+        var vendor = _vendorRepo.GetById(vendorId) ?? throw new NotFoundException("ספק", vendorId);
 
         vendor.AmountOwed += amount;
         _vendorRepo.Update(vendor);
@@ -57,8 +61,7 @@ public class FinanceService
 
     public FinanceSummary GetFinanceSummary(int eventId)
     {
-        var ev = _eventRepo.GetById(eventId);
-        if (ev == null) return new FinanceSummary();
+        var ev = _eventRepo.GetById(eventId) ?? throw new NotFoundException("אירוע", eventId);
 
         var paidParticipants = _participantRepo.GetAll()
             .Where(p => ev.ParticipantIds.Contains(p.Id) && p.HasPaid)
@@ -79,8 +82,7 @@ public class FinanceService
 
     public IEnumerable<(string ReceiptNumber, decimal Amount)> GetAllReceiptsSorted(int eventId)
     {
-        var ev = _eventRepo.GetById(eventId);
-        if (ev == null) return [];
+        var ev = _eventRepo.GetById(eventId) ?? throw new NotFoundException("אירוע", eventId);
 
         return _vendorRepo.GetAll()
             .Where(v => ev.VendorIds.Contains(v.Id))
@@ -91,8 +93,7 @@ public class FinanceService
 
     public async Task SendPaymentRemindersAsync(int eventId, string bankDetails)
     {
-        var ev = _eventRepo.GetById(eventId);
-        if (ev == null) return;
+        var ev = _eventRepo.GetById(eventId) ?? throw new NotFoundException("אירוע", eventId);
 
         var tasks = _participantRepo.GetAll()
             .Where(p => ev.ParticipantIds.Contains(p.Id) && !p.HasPaid && p.IsAttending == true)

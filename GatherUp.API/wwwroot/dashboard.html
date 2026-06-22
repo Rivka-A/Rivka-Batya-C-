@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>GatherUp – לוח בקרה</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+        .tile { background: #fff; border-radius: 8px; padding: 28px 16px; text-align: center;
+                box-shadow: 0 1px 4px rgba(0,0,0,0.1); cursor: pointer; transition: transform 0.15s; }
+        .tile:hover { transform: translateY(-3px); }
+        .tile .icon { font-size: 36px; margin-bottom: 10px; }
+        .tile .label { font-size: 15px; font-weight: 600; color: #2c3e50; }
+        .welcome { font-size: 16px; color: #555; margin-bottom: 24px; }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="dashboard.html" class="active">בית</a>
+    <a href="events.html">אירועים</a>
+    <a href="participants.html">משתתפים</a>
+    <a href="polls.html">סקרים</a>
+    <a href="finance.html">כספים</a>
+    <span class="logo">GatherUp</span>
+    <button onclick="logout()" style="margin-right:8px;background:#e74c3c;padding:6px 14px">יציאה</button>
+</nav>
+<div class="container">
+    <p class="welcome" id="welcome"></p>
+    <h1>לוח בקרה</h1>
+    <div class="grid">
+        <div class="tile" onclick="location.href='events.html'">
+            <div class="icon">📅</div><div class="label">אירועים</div>
+        </div>
+        <div class="tile" onclick="location.href='participants.html'">
+            <div class="icon">👥</div><div class="label">משתתפים</div>
+        </div>
+        <div class="tile" onclick="location.href='polls.html'">
+            <div class="icon">📊</div><div class="label">סקרים</div>
+        </div>
+        <div class="tile" onclick="location.href='finance.html'">
+            <div class="icon">💰</div><div class="label">כספים</div>
+        </div>
+    </div>
+</div>
+<script src="api.js"></script>
+<script>
+    requireAuth();
+    const role = getRole();
+    const uid = getUserId();
+    document.getElementById('welcome').textContent = `שלום! מחובר כ-${role} (מזהה: ${uid})`;
+</script>
+</body>
+</html>

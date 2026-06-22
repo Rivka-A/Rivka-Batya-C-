@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Xml.Linq;
 using GatherUp.Core.DO;
+using GatherUp.Core.Exceptions;
 
 namespace GatherUp.Infrastructure.XML
 {
@@ -60,12 +61,13 @@ namespace GatherUp.Infrastructure.XML
 
         public new void Update(ReceiptDetails entity)
         {
-            throw new InvalidOperationException("לא ניתן לערוך קבלה לאחר יצירתה.");
+            throw new LockedReceiptException(entity.ReceiptNumber);
         }
 
         public new void Delete(int id)
         {
-            throw new InvalidOperationException("לא ניתן למחוק קבלה לאחר יצירתה.");
+            var receipt = GetById(id);
+            throw new LockedReceiptException(receipt?.ReceiptNumber ?? id.ToString());
         }
     }
 }
