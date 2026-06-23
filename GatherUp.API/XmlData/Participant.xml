@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfParticipant xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Participant Id="100">
+    <Name>Yossi Cohen</Name>
+    <Email>yossi@example.com</Email>
+    <IsAttending>true</IsAttending>
+    <HasPaid>true</HasPaid>
+    <AmountContributed>200</AmountContributed>
+    <MailingPreferences>
+      <NotificationPreference>EventUpdated</NotificationPreference>
+      <NotificationPreference>PollCreated</NotificationPreference>
+    </MailingPreferences>
+  </Participant>
+  <Participant Id="101">
+    <Name>Dana Israeli</Name>
+    <Email>dana@example.com</Email>
+    <IsAttending>true</IsAttending>
+    <HasPaid>true</HasPaid>
+    <AmountContributed>150</AmountContributed>
+    <MailingPreferences>
+      <NotificationPreference>ParticipantConfirmed</NotificationPreference>
+    </MailingPreferences>
+  </Participant>
+  <Participant Id="102">
+    <Name>Ronit Shalom</Name>
+    <Email>ronit@example.com</Email>
+    <IsAttending xsi:nil="true" />
+    <HasPaid>false</HasPaid>
+    <AmountContributed>0</AmountContributed>
+    <MailingPreferences />
+  </Participant>
+</ArrayOfParticipant>

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfEventManager xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <EventManager Id="1">
+    <Name>Yossi Cohen</Name>
+    <Email>yossi@example.com</Email>
+  </EventManager>
+  <EventManager Id="2">
+    <Name>Shira Katz</Name>
+    <Email>shira@example.com</Email>
+  </EventManager>
+</ArrayOfEventManager>

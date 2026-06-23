@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfPoll xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Poll Id="301">
+    <Title>סקר תאריך ומיקום</Title>
+    <Description>קביעת פרטי האירוע הראשון</Description>
+    <Questions>
+      <PollQuestion Id="1">
+        <QuestionText>מתי נוח לכם?</QuestionText>
+        <Options>
+          <string>15/07/2026</string>
+          <string>22/07/2026</string>
+        </Options>
+        <ParticipantResponses />
+      </PollQuestion>
+      <PollQuestion Id="2">
+        <QuestionText>איזה מיקום מועדף?</QuestionText>
+        <Options>
+          <string>אולם אירועים</string>
+          <string>גן אירועים</string>
+        </Options>
+        <ParticipantResponses>
+          <ParticipantResponse ParticipantId="101" Answer="אולם אירועים" />
+        </ParticipantResponses>
+      </PollQuestion>
+    </Questions>
+  </Poll>
+  <Poll Id="302">
+    <Title>סקר לוגיסטיקה</Title>
+    <Description>פרטים לוגיסטיים לאירוע השני</Description>
+    <Questions>
+      <PollQuestion Id="3">
+        <QuestionText>סגנון אוכל מועדף?</QuestionText>
+        <Options>
+          <string>בופה</string>
+          <string>ישיבה מסודרת</string>
+        </Options>
+        <ParticipantResponses />
+      </PollQuestion>
+      <PollQuestion Id="4">
+        <QuestionText>האם תביאו ילדים?</QuestionText>
+        <Options>
+          <string>כן</string>
+          <string>לא</string>
+        </Options>
+        <ParticipantResponses>
+          <ParticipantResponse ParticipantId="100" Answer="לא" />
+        </ParticipantResponses>
+      </PollQuestion>
+    </Questions>
+  </Poll>
+</ArrayOfPoll>

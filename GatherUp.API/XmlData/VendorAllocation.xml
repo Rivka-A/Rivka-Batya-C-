@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfVendorAllocation xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <VendorAllocation Id="201">
+    <Name>Best Catering</Name>
+    <AmountOwed>5000</AmountOwed>
+    <HasReceipt>false</HasReceipt>
+    <Receipts />
+  </VendorAllocation>
+  <VendorAllocation Id="202">
+    <Name>Sound &amp; Light Pro</Name>
+    <AmountOwed>3000</AmountOwed>
+    <HasReceipt>true</HasReceipt>
+    <Receipts />
+  </VendorAllocation>
+</ArrayOfVendorAllocation>

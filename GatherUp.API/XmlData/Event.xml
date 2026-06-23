@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfEvent xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <Event Id="501">
+    <Title>כנס טכנולוגיה 2026</Title>
+    <Description>כנס שנתי לאנשי טכנולוגיה</Description>
+    <Date>2026-07-22T00:00:00</Date>
+    <Location>אולם אירועים מרכזי, תל אביב</Location>
+    <ManagerId>1</ManagerId>
+    <HostId>10</HostId>
+    <ParticipantIds>
+      <int>101</int>
+      <int>102</int>
+    </ParticipantIds>
+    <VendorIds>
+      <int>201</int>
+    </VendorIds>
+    <PollIds>
+      <int>301</int>
+    </PollIds>
+  </Event>
+  <Event Id="502">
+    <Title>מסיבת קיץ חברתית</Title>
+    <Description>ערב חברתי בלתי פורמלי</Description>
+    <Date>2026-08-10T00:00:00</Date>
+    <Location>גן אירועים, הרצליה</Location>
+    <ManagerId>2</ManagerId>
+    <HostId>11</HostId>
+    <ParticipantIds>
+      <int>100</int>
+      <int>101</int>
+    </ParticipantIds>
+    <VendorIds>
+      <int>202</int>
+    </VendorIds>
+    <PollIds>
+      <int>302</int>
+    </PollIds>
+  </Event>
+</ArrayOfEvent>

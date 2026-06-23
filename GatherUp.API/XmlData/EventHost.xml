@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ArrayOfEventHost xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:xsd="http://www.w3.org/2001/XMLSchema">
+  <EventHost Id="10">
+    <Name>Avi Levi</Name>
+    <Email>avi@example.com</Email>
+  </EventHost>
+  <EventHost Id="11">
+    <Name>Noa Bar</Name>
+    <Email>noa@example.com</Email>
+  </EventHost>
+</ArrayOfEventHost>
