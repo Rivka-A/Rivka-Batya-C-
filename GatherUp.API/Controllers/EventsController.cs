@@ -23,7 +23,23 @@ public class EventsController : ControllerBase
     public IActionResult GetEvent(int id)
     {
         var ev = _eventService.GetEvent(id);
-        return ev is null ? NotFound() : Ok(ev);
+        return ev is null ? NotFound(new { error = "האירוע לא נמצא." }) : Ok(ev);
+    }
+
+    [HttpGet]
+    public IActionResult GetMyEvents()
+    {
+        var callerId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var role = User.FindFirstValue(ClaimTypes.Role);
+
+        var events = role switch
+        {
+            "Manager" => _eventService.GetEventsAsManager(callerId),
+            "Host" => _eventService.GetEventsAsHost(callerId),
+            _ => _eventService.GetEventsAsParticipant(callerId)
+        };
+
+        return Ok(events);
     }
 
     [HttpGet("by-manager/{managerId}")]
@@ -42,6 +58,13 @@ public class EventsController : ControllerBase
     [HttpPost]
     public IActionResult CreateEvent([FromBody] Event newEvent)
     {
+        if (newEvent is null)
+            return BadRequest(new { error = "גוף הבקשה חסר." });
+
+        // אכוף שהמנהל המחובר הוא בעל האירוע — לא ניתן לזייף managerId
+        var callerId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        newEvent.ManagerId = callerId;
+
         _eventService.CreateEvent(newEvent);
         return CreatedAtAction(nameof(GetEvent), new { id = newEvent.Id }, newEvent);
     }
@@ -50,7 +73,7 @@ public class EventsController : ControllerBase
     public IActionResult UpdateEvent(int id, [FromBody] UpdateEventRequest request)
     {
         var ev = _eventService.GetEvent(id);
-        if (ev is null) return NotFound();
+        if (ev is null) return NotFound(new { error = "האירוע לא נמצא." });
 
         var callerId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         if (ev.ManagerId != callerId)
@@ -64,7 +87,7 @@ public class EventsController : ControllerBase
     public async Task<IActionResult> NotifyAll(int id, [FromBody] NotifyRequest request)
     {
         var ev = _eventService.GetEvent(id);
-        if (ev is null) return NotFound();
+        if (ev is null) return NotFound(new { error = "האירוע לא נמצא." });
 
         var callerId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         if (ev.ManagerId != callerId)
@@ -78,7 +101,7 @@ public class EventsController : ControllerBase
     public async Task<IActionResult> InviteHost(int id, [FromBody] string invitationContent)
     {
         var ev = _eventService.GetEvent(id);
-        if (ev is null) return NotFound();
+        if (ev is null) return NotFound(new { error = "האירוע לא נמצא." });
 
         var callerId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
         if (ev.ManagerId != callerId)

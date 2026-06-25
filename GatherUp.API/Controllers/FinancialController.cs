@@ -46,6 +46,13 @@ public class FinancialController : ControllerBase
     [HttpPost("payment/{participantId}")]
     public IActionResult RegisterPayment(int participantId, [FromBody] decimal amount)
     {
+        // בדיקה שהמשתתף שייך לאחד מאירועי המנהל המחובר
+        var callerId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var participantBelongsToManager = _eventService.GetEventsAsManager(callerId)
+            .Any(ev => ev.ParticipantIds.Contains(participantId));
+        if (!participantBelongsToManager)
+            return Forbid();
+
         _financeService.RegisterPayment(participantId, amount);
         return NoContent();
     }
@@ -53,6 +60,13 @@ public class FinancialController : ControllerBase
     [HttpPost("vendor-debt/{vendorId}")]
     public IActionResult AddVendorDebt(int vendorId, [FromBody] decimal amount)
     {
+        // בדיקה שהספק שייך לאחד מאירועי המנהל המחובר
+        var callerId = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+        var vendorBelongsToManager = _eventService.GetEventsAsManager(callerId)
+            .Any(ev => ev.VendorIds.Contains(vendorId));
+        if (!vendorBelongsToManager)
+            return Forbid();
+
         _financeService.AddVendorDebt(vendorId, amount);
         return NoContent();
     }

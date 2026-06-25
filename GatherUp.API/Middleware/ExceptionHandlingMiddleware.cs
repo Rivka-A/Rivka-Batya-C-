@@ -28,11 +28,11 @@ public class ExceptionHandlingMiddleware
     {
         var (statusCode, message) = ex switch
         {
-            NotFoundException e         => (StatusCodes.Status404NotFound, e.Message),
-            InvalidInputException e     => (StatusCodes.Status400BadRequest, e.Message),
-            DuplicateEntityException e  => (StatusCodes.Status409Conflict, e.Message),
-            LockedReceiptException e    => (StatusCodes.Status400BadRequest, e.Message),
-            _                          => (StatusCodes.Status500InternalServerError, "אירעה שגיאה פנימית בשרת.")
+            NotFoundException e => (StatusCodes.Status404NotFound, e.Message),
+            InvalidInputException e => (StatusCodes.Status400BadRequest, e.Message),
+            DuplicateEntityException e => (StatusCodes.Status409Conflict, e.Message),
+            LockedReceiptException e => (StatusCodes.Status400BadRequest, e.Message),
+            _ => (StatusCodes.Status500InternalServerError, $"{ex.GetType().Name}: {ex.Message} | {ex.InnerException?.Message}")
         };
 
         context.Response.ContentType = "application/json";

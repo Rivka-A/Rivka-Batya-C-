@@ -33,6 +33,13 @@ public class EventService
     {
         if (string.IsNullOrWhiteSpace(newEvent.Title))
             throw new InvalidInputException("כותרת האירוע אינה יכולה להיות ריקה.");
+        if (newEvent.Id <= 0)
+            throw new InvalidInputException("מזהה האירוע חייב להיות מספר חיובי.");
+        if (_eventRepo.GetAll().Any(e => e.Id == newEvent.Id))
+            throw new DuplicateEntityException("אירוע", newEvent.Id.ToString());
+        if (newEvent.Date < DateTime.Today)
+            throw new InvalidInputException("תאריך האירוע לא יכול להיות בעבר.");
+        // הערה: ManagerId נאכף ע"י ה-controller מתוך ה-JWT — לא בודקים כאן
 
         _eventRepo.Add(newEvent);
     }
@@ -41,6 +48,10 @@ public class EventService
     {
         if (_eventRepo.GetById(updatedEvent.Id) is null)
             throw new NotFoundException("אירוע", updatedEvent.Id);
+        if (string.IsNullOrWhiteSpace(changeDescription))
+            throw new InvalidInputException("יש לספק תיאור של השינוי.");
+        if (string.IsNullOrWhiteSpace(updatedEvent.Title))
+            throw new InvalidInputException("כותרת האירוע אינה יכולה להיות ריקה.");
 
         _eventRepo.Update(updatedEvent);
         EventUpdated?.Invoke(this, new EventUpdatedEventArgs(updatedEvent, changeDescription));
@@ -60,6 +71,11 @@ public class EventService
 
     public async Task NotifyAllParticipantsAsync(int eventId, string subject, string message)
     {
+        if (string.IsNullOrWhiteSpace(subject))
+            throw new InvalidInputException("נושא ההודעה לא יכול להיות ריק.");
+        if (string.IsNullOrWhiteSpace(message))
+            throw new InvalidInputException("גוף ההודעה לא יכול להיות ריק.");
+
         var ev = _eventRepo.GetById(eventId) ?? throw new NotFoundException("אירוע", eventId);
 
         var tasks = _participantRepo.GetAll()
@@ -71,7 +87,12 @@ public class EventService
 
     public async Task SendHostInvitationAsync(int eventId, string invitationContent)
     {
+        if (string.IsNullOrWhiteSpace(invitationContent))
+            throw new InvalidInputException("תוכן ההזמנה לא יכול להיות ריק.");
+
         var ev = _eventRepo.GetById(eventId) ?? throw new NotFoundException("אירוע", eventId);
+        if (ev.HostId <= 0)
+            throw new InvalidInputException("לאירוע זה לא הוגדר מארח.");
         var host = _hostRepo.GetById(ev.HostId) ?? throw new NotFoundException("מארח", ev.HostId);
 
         await _emailService.SendAsync(host.Email, "הזמנה לאירוע", invitationContent);

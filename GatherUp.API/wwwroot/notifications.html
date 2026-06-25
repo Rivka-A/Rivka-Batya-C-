@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>GatherUp – התראות</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .notif-card { border-right: 4px solid #3498db; margin-bottom: 12px; padding: 14px 18px; border-radius: 6px; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+        .notif-card.payment  { border-color: #27ae60; }
+        .notif-card.poll     { border-color: #9b59b6; }
+        .notif-card.event    { border-color: #f39c12; }
+        .notif-card.invite   { border-color: #e74c3c; }
+        .notif-subject { font-weight: 600; font-size: 15px; margin-bottom: 4px; color: #2c3e50; }
+        .notif-meta { font-size: 12px; color: #888; margin-bottom: 6px; }
+        .notif-body { font-size: 14px; color: #444; white-space: pre-line; }
+        .empty-state { text-align: center; padding: 40px; color: #aaa; font-size: 16px; }
+        .badge-count { background: #e74c3c; color: #fff; border-radius: 10px; font-size: 11px; padding: 1px 6px; margin-right: 4px; }
+        .filter-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+        .filter-btn { padding: 5px 14px; border-radius: 20px; font-size: 13px; cursor: pointer; border: 1px solid #ccc; background: #fff; color: #555; }
+        .filter-btn.active { background: #3498db; color: #fff; border-color: #3498db; }
+    </style>
+</head>
+<body>
+<nav>
+    <a href="dashboard.html">בית</a>
+    <a href="events.html">אירועים</a>
+    <a href="participants.html" id="nav-participants">משתתפים</a>
+    <a href="polls.html" id="nav-polls">סקרים</a>
+    <a href="finance.html" id="nav-finance">כספים</a>
+    <a href="notifications.html" class="active">🔔 התראות</a>
+    <span class="logo">GatherUp</span>
+    <button onclick="logout()" style="margin-right:8px;background:#e74c3c;padding:6px 14px">יציאה</button>
+</nav>
+<div class="container">
+    <h1>📬 התראות ומיילים</h1>
+
+    <div class="card" style="margin-bottom:16px">
+        <p style="font-size:13px;color:#666;margin:0">
+            כאן מוצגים המיילים שנשלחו אליך מהמערכת. 
+            <span id="total-label" style="font-weight:600"></span>
+        </p>
+    </div>
+
+    <div class="filter-bar" id="filter-bar">
+        <button class="filter-btn active" onclick="filterNotifs('all', this)">הכל</button>
+        <button class="filter-btn" onclick="filterNotifs('הגעה', this)">אישורי הגעה</button>
+        <button class="filter-btn" onclick="filterNotifs('תשלום', this)">תשלומים</button>
+        <button class="filter-btn" onclick="filterNotifs('סקר', this)">סקרים</button>
+        <button class="filter-btn" onclick="filterNotifs('עדכון', this)">עדכוני אירוע</button>
+        <button class="filter-btn" onclick="filterNotifs('הזמנה', this)">הזמנות</button>
+    </div>
+
+    <div id="notifs-list">
+        <div class="empty-state">⏳ טוען התראות...</div>
+    </div>
+</div>
+<script src="api.js"></script>
+<script>
+    requireAuth();
+    const role = getRole();
+    let allNotifs = [];
+
+    // הסתר קישורי nav למארח
+    if (role === 'Host') {
+        document.getElementById('nav-participants').style.display = 'none';
+        document.getElementById('nav-polls').style.display = 'none';
+        document.getElementById('nav-finance').style.display = 'none';
+    }
+
+    async function loadNotifications() {
+        // מנהל רואה הכל; שאר המשתמשים רואים רק שלהם
+        const endpoint = role === 'Manager' ? '/api/notifications/all' : '/api/notifications/my';
+        const res = await apiFetch(endpoint);
+        if (!res.ok) {
+            document.getElementById('notifs-list').innerHTML =
+                '<div class="msg err">שגיאה בטעינת התראות.</div>';
+            return;
+        }
+        allNotifs = await res.json();
+        document.getElementById('total-label').textContent =
+            `סה"כ ${allNotifs.length} הודעות`;
+        renderNotifs(allNotifs);
+    }
+
+    function getCardClass(subject) {
+        if (subject.includes('תשלום')) return 'payment';
+        if (subject.includes('סקר'))  return 'poll';
+        if (subject.includes('עדכון') || subject.includes('אירוע')) return 'event';
+        if (subject.includes('הזמנה')) return 'invite';
+        return '';
+    }
+
+    function renderNotifs(list) {
+        const el = document.getElementById('notifs-list');
+        if (!list.length) {
+            el.innerHTML = '<div class="empty-state">📭 אין התראות להצגה</div>';
+            return;
+        }
+        el.innerHTML = list.map(n => `
+            <div class="notif-card ${getCardClass(n.subject)}">
+                <div class="notif-subject">${n.subject}</div>
+                <div class="notif-meta">📅 ${n.date}${role === 'Manager' ? ` &nbsp;|&nbsp; 📧 ${n.to}` : ''}</div>
+                <div class="notif-body">${n.body}</div>
+            </div>`).join('');
+    }
+
+    function filterNotifs(keyword, btn) {
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if (keyword === 'all') { renderNotifs(allNotifs); return; }
+        renderNotifs(allNotifs.filter(n =>
+            n.subject.includes(keyword) || n.body.includes(keyword)));
+    }
+
+    loadNotifications();
+</script>
+</body>
+</html>

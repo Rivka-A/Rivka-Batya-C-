@@ -22,6 +22,15 @@ function getRole() {
     } catch { return null; }
 }
 
+function getEmail() {
+    const token = getToken();
+    if (!token) return null;
+    try {
+        const payload = JSON.parse(atob(token.split('.')[1]));
+        return payload['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'];
+    } catch { return null; }
+}
+
 async function apiFetch(path, method = 'GET', body = null) {
     const headers = { 'Content-Type': 'application/json' };
     const token = getToken();

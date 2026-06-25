@@ -32,7 +32,10 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         };
     });
 
-builder.Services.AddControllers();
+builder.Services.AddControllers(options =>
+{
+    options.Filters.Add<GatherUp.API.Middleware.NotificationWiringFilter>();
+});
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(c =>
 {
@@ -67,13 +70,16 @@ builder.Services.AddSingleton<IRepository<Poll>>(_ => new XmlRepository<Poll>(xm
 builder.Services.AddSingleton<IRepository<ReceiptDetails>>(_ => new ReceiptXmlRepository(xmlFolder, receiptsFolder));
 
 // --- Email & BL Services ---
-builder.Services.AddSingleton<IEmailService, FileEmailService>();
+var emailLogPath = Path.Combine(builder.Environment.ContentRootPath, "emails.log");
+builder.Services.AddSingleton<IEmailService>(_ => new FileEmailService(emailLogPath));
 
 builder.Services.AddScoped<EventService>();
 builder.Services.AddScoped<UserService>();
 builder.Services.AddScoped<ParticipantService>();
 builder.Services.AddScoped<PollService>();
 builder.Services.AddScoped<FinanceService>();
+builder.Services.AddScoped<NotificationWiringService>();
+builder.Services.AddScoped<GatherUp.API.Middleware.NotificationWiringFilter>();
 
 var app = builder.Build();
 
@@ -95,12 +101,9 @@ using (var scope = app.Services.CreateScope())
 
 // --- Pipeline ---
 app.UseMiddleware<ExceptionHandlingMiddleware>();
-
 app.UseSwagger();
 app.UseSwaggerUI();
-
 app.UseStaticFiles();
-app.UseHttpsRedirection();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();

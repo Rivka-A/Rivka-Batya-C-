@@ -6,40 +6,189 @@
     <link rel="stylesheet" href="style.css">
     <style>
         body { display: flex; justify-content: center; align-items: center; min-height: 100vh; }
-        .login-card { width: 360px; }
-        .login-card h1 { text-align: center; margin-bottom: 24px; }
+        .login-card { width: 420px; }
         .brand { text-align: center; font-size: 28px; font-weight: bold; color: #3498db; margin-bottom: 8px; }
+        .tabs { display: flex; gap: 0; margin-bottom: 20px; border-radius: 4px; overflow: hidden; border: 1px solid #3498db; }
+        .tab { flex: 1; padding: 9px; text-align: center; cursor: pointer; font-size: 14px; font-weight: 500; background: #fff; color: #3498db; transition: background 0.2s; }
+        .tab.active { background: #3498db; color: #fff; }
+        .section { display: none; }
+        .section.active { display: block; }
+        .field-err { border-color: #e74c3c !important; }
+        .field-hint { font-size: 12px; color: #e74c3c; margin-top: -10px; margin-bottom: 10px; display: none; }
+        .field-hint.show { display: block; }
     </style>
 </head>
 <body>
 <div class="card login-card">
-    <div class="brand">GatherUp</div>
-    <h1>כניסה למערכת</h1>
-    <label>אימייל</label>
-    <input type="email" id="email" placeholder="your@email.com">
-    <label>סיסמה</label>
-    <input type="password" id="password" placeholder="סיסמה">
-    <button onclick="login()" style="width:100%">כניסה</button>
-    <div class="msg" id="msg"></div>
+    <div class="brand">GatherUp 🎉</div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="switchTab('login')">כניסה</div>
+        <div class="tab" onclick="switchTab('register')">הרשמה</div>
+    </div>
+
+    <!-- כניסה -->
+    <div class="section active" id="tab-login">
+        <label>אימייל</label>
+        <input type="email" id="login-email" placeholder="your@email.com"
+               oninput="clearFieldErr(this, 'hint-login-email')">
+        <div class="field-hint" id="hint-login-email"></div>
+
+        <label>סיסמה (= שמך המלא)</label>
+        <input type="password" id="login-password" placeholder="שם מלא"
+               oninput="clearFieldErr(this, 'hint-login-pass')">
+        <div class="field-hint" id="hint-login-pass"></div>
+
+        <button onclick="login()" style="width:100%">כניסה</button>
+        <div class="msg" id="msg-login"></div>
+    </div>
+
+    <!-- הרשמה -->
+    <div class="section" id="tab-register">
+        <label>תפקיד</label>
+        <select id="reg-role">
+            <option value="participant">משתתף</option>
+            <option value="manager">מנהל אירוע</option>
+            <option value="host">מארח (בעל האירוע)</option>
+        </select>
+
+        <label>מזהה ייחודי</label>
+        <input type="number" id="reg-id" placeholder="מספר שלם חיובי"
+               oninput="clearFieldErr(this, 'hint-reg-id')">
+        <div class="field-hint" id="hint-reg-id"></div>
+
+        <label>שם מלא (= סיסמה)</label>
+        <input type="text" id="reg-name" placeholder="לפחות 2 תווים"
+               oninput="clearFieldErr(this, 'hint-reg-name')">
+        <div class="field-hint" id="hint-reg-name"></div>
+
+        <label>אימייל</label>
+        <input type="email" id="reg-email" placeholder="your@email.com"
+               oninput="clearFieldErr(this, 'hint-reg-email')">
+        <div class="field-hint" id="hint-reg-email"></div>
+
+        <button class="success" onclick="register()" style="width:100%">הרשמה</button>
+        <div class="msg" id="msg-register"></div>
+    </div>
 </div>
 <script src="api.js"></script>
 <script>
     if (getToken()) location.href = '/dashboard.html';
 
+    // ---- כלי ולידציה ----
+    const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    function setFieldErr(inputId, hintId, msg) {
+        const el = document.getElementById(inputId);
+        const hint = document.getElementById(hintId);
+        el.classList.add('field-err');
+        hint.textContent = msg;
+        hint.classList.add('show');
+        return false;
+    }
+
+    function clearFieldErr(el, hintId) {
+        el.classList.remove('field-err');
+        const hint = document.getElementById(hintId);
+        if (hint) { hint.textContent = ''; hint.classList.remove('show'); }
+    }
+
+    function validateLoginForm() {
+        const email = document.getElementById('login-email').value.trim();
+        const pass  = document.getElementById('login-password').value.trim();
+        let ok = true;
+
+        if (!email)
+            ok = setFieldErr('login-email', 'hint-login-email', 'שדה חובה.');
+        else if (!EMAIL_RE.test(email))
+            ok = setFieldErr('login-email', 'hint-login-email', 'כתובת מייל לא תקינה.');
+
+        if (!pass)
+            ok = setFieldErr('login-password', 'hint-login-pass', 'שדה חובה.');
+        else if (pass.length < 2)
+            ok = setFieldErr('login-password', 'hint-login-pass', 'שם חייב להכיל לפחות 2 תווים.');
+
+        return ok;
+    }
+
+    function validateRegisterForm() {
+        const id    = document.getElementById('reg-id').value.trim();
+        const name  = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+        let ok = true;
+
+        if (!id || isNaN(+id) || +id <= 0)
+            ok = setFieldErr('reg-id', 'hint-reg-id', 'נדרש מספר שלם חיובי.');
+
+        if (!name || name.length < 2)
+            ok = setFieldErr('reg-name', 'hint-reg-name', 'שם חייב להכיל לפחות 2 תווים.');
+
+        if (!email)
+            ok = setFieldErr('reg-email', 'hint-reg-email', 'שדה חובה.');
+        else if (!EMAIL_RE.test(email))
+            ok = setFieldErr('reg-email', 'hint-reg-email', 'כתובת מייל לא תקינה.');
+
+        return ok;
+    }
+
+    // ---- כניסה ----
     async function login() {
-        const email = document.getElementById('email').value.trim();
-        const password = document.getElementById('password').value.trim();
-        const msg = document.getElementById('msg');
+        if (!validateLoginForm()) return;
+        const email    = document.getElementById('login-email').value.trim();
+        const password = document.getElementById('login-password').value.trim();
+        const msg      = document.getElementById('msg-login');
 
-        if (!email || !password) return showMsg(msg, 'נא למלא את כל השדות.', true);
-
-        const res = await apiFetch('/api/auth/login', 'POST', { email, password });
+        const res  = await apiFetch('/api/auth/login', 'POST', { email, password });
         const data = await res.json();
-
-        if (!res.ok) return showMsg(msg, data.error || 'פרטים שגויים.', true);
-
+        if (!res.ok) {
+            // 401 = שם משתמש/סיסמה שגויים
+            if (res.status === 401)
+                return showMsg(msg, 'משתמש לא קיים במערכת או סיסמה שגויה.', true);
+            return showMsg(msg, data.error || 'שגיאה בכניסה.', true);
+        }
         setToken(data.token);
         location.href = '/dashboard.html';
+    }
+
+    // ---- הרשמה ----
+    async function register() {
+        if (!validateRegisterForm()) return;
+        const msg   = document.getElementById('msg-register');
+        const role  = document.getElementById('reg-role').value;
+        const id    = +document.getElementById('reg-id').value;
+        const name  = document.getElementById('reg-name').value.trim();
+        const email = document.getElementById('reg-email').value.trim();
+
+        const endpoints = {
+            participant: '/api/participants/register',
+            manager:     '/api/person/manager',
+            host:        '/api/person/host'
+        };
+
+        const res = await apiFetch(endpoints[role], 'POST', { id, name, email });
+        if (res.ok) {
+            showMsg(msg, 'ההרשמה הצליחה! כעת תוכל להתחבר.');
+            // נקה שדות
+            ['reg-id','reg-name','reg-email'].forEach(f => document.getElementById(f).value = '');
+        } else {
+            const d = await res.json();
+            // טיפול בהודעות שגיאה ספציפיות מהשרת
+            const errText = d.error || '';
+            if (errText.includes('כבר קיים') || res.status === 409)
+                showMsg(msg, `המייל "${email}" כבר רשום במערכת. בחר מייל אחר.`, true);
+            else
+                showMsg(msg, errText || 'שגיאה בהרשמה.', true);
+        }
+    }
+
+    function switchTab(tab) {
+        document.querySelectorAll('.tab').forEach((t, i) =>
+            t.classList.toggle('active', (i === 0) === (tab === 'login')));
+        document.getElementById('tab-login').classList.toggle('active', tab === 'login');
+        document.getElementById('tab-register').classList.toggle('active', tab === 'register');
+        // נקה הודעות
+        document.getElementById('msg-login').className = 'msg';
+        document.getElementById('msg-register').className = 'msg';
     }
 
     document.addEventListener('keydown', e => { if (e.key === 'Enter') login(); });

@@ -9,14 +9,30 @@
 <nav>
     <a href="dashboard.html">בית</a>
     <a href="events.html" class="active">אירועים</a>
-    <a href="participants.html">משתתפים</a>
-    <a href="polls.html">סקרים</a>
-    <a href="finance.html">כספים</a>
+    <a href="participants.html" id="nav-participants">משתתפים</a>
+    <a href="polls.html" id="nav-polls">סקרים</a>
+    <a href="finance.html" id="nav-finance">כספים</a>
+    <a href="notifications.html">🔔 התראות</a>
     <span class="logo">GatherUp</span>
     <button onclick="logout()" style="margin-right:8px;background:#e74c3c;padding:6px 14px">יציאה</button>
 </nav>
 <div class="container">
     <h1>ניהול אירועים</h1>
+
+    <!-- הסבר ייעודי למארח -->
+    <div class="card" id="host-info" style="display:none;background:#fef9c3;border-right:4px solid #f59e0b">
+        <h2 style="margin-bottom:8px;font-size:16px;color:#854d0e">👑 כניסת מארח</h2>
+        <p style="font-size:14px;color:#78350f;margin:0">
+            האירוע מאורגן עבורך על ידי המנהל. כאן תוכל לראות את פרטי האירוע שלך.
+            ההזמנה תגיע אליך למייל בזמן שייקבע על ידי המנהל.
+        </p>
+    </div>
+
+    <div class="card">
+        <h2 style="margin-bottom:16px;font-size:16px">האירועים שלי</h2>
+        <button onclick="loadMyEvents()">טען את האירועים שלי</button>
+        <div id="my-events-table" style="margin-top:12px"></div>
+    </div>
 
     <div class="card" id="section-view">
         <h2 style="margin-bottom:16px;font-size:16px">צפייה באירוע לפי מזהה</h2>
@@ -29,26 +45,48 @@
         <div id="event-details"></div>
     </div>
 
-    <div class="card" id="section-create">
-        <h2 style="margin-bottom:16px;font-size:16px">יצירת אירוע חדש <span style="font-size:12px;color:#888">(מנהל בלבד)</span></h2>
+    <div class="card" id="section-create" style="display:none">
+        <h2 style="margin-bottom:16px;font-size:16px">יצירת אירוע חדש</h2>
         <div class="row">
-            <div><label>מזהה</label><input type="number" id="c-id"></div>
-            <div><label>כותרת</label><input type="text" id="c-title"></div>
+            <div><label>מזהה אירוע</label><input type="number" id="c-id" placeholder="מספר ייחודי (אופציונלי)"></div>
+            <div><label>כותרת האירוע *</label><input type="text" id="c-title" placeholder="שם האירוע"></div>
         </div>
         <div class="row">
-            <div><label>תיאור</label><input type="text" id="c-desc"></div>
-            <div><label>מיקום</label><input type="text" id="c-location"></div>
+            <div><label>תיאור</label><input type="text" id="c-desc" placeholder="תיאור קצר"></div>
+            <div><label>מיקום</label><input type="text" id="c-location" placeholder="כתובת / אולם"></div>
         </div>
         <div class="row">
-            <div><label>תאריך</label><input type="date" id="c-date"></div>
-            <div><label>מזהה מנהל</label><input type="number" id="c-manager"></div>
-            <div><label>מזהה מארח</label><input type="number" id="c-host"></div>
+            <div><label>תאריך *</label><input type="date" id="c-date"></div>
+            <div><label>מחיר לכל משתתף (₪)</label><input type="number" id="c-price" placeholder="0" step="0.01" min="0"></div>
         </div>
-        <button class="success" onclick="createEvent()">צור אירוע</button>
+
+        <hr style="margin:16px 0;border:none;border-top:1px solid #eee">
+        <h3 style="font-size:14px;font-weight:600;margin-bottom:12px;color:#555">👑 מארח האירוע (אופציונלי)</h3>
+        <p style="font-size:12px;color:#888;margin-bottom:10px">המארח הוא האדם שעבורו האירוע מתקיים (כלה, בעלת יומולדת וכד'). הוא יקבל הזמנה נפרדת.</p>
+        <div class="row">
+            <div><label>מזהה מארח קיים</label><input type="number" id="c-host-existing" placeholder="אם כבר רשום"></div>
+        </div>
+        <details style="margin-bottom:14px">
+            <summary style="font-size:13px;color:#3498db;cursor:pointer;margin-bottom:8px">+ רשום מארח חדש</summary>
+            <div style="padding:12px;background:#f8f9fa;border-radius:6px;margin-top:8px">
+                <div class="row">
+                    <div><label>מזהה מארח חדש *</label><input type="number" id="c-host-id" placeholder="מספר ייחודי"></div>
+                    <div><label>שם מלא *</label><input type="text" id="c-host-name" placeholder="שם המארח"></div>
+                </div>
+                <div class="row">
+                    <div><label>אימייל *</label><input type="email" id="c-host-email" placeholder="מייל המארח"></div>
+                </div>
+                <button type="button" onclick="registerHost()" style="background:#9b59b6">רשום מארח חדש</button>
+                <div class="msg" id="msg-host-reg"></div>
+            </div>
+        </details>
+
+        <p style="font-size:12px;color:#888;margin-bottom:12px">* שדות חובה. את/ה תירשם אוטומטית כמנהל.</p>
+        <button class="success" onclick="submitNewEvent()">צור אירוע</button>
         <div class="msg" id="msg-create"></div>
     </div>
 
-    <div class="card">
+    <div class="card" id="section-notify" style="display:none">
         <h2 style="margin-bottom:16px;font-size:16px">שליחת הודעה לכל המשתתפים</h2>
         <div class="row">
             <div><label>מזהה אירוע</label><input type="number" id="n-id"></div>
@@ -59,17 +97,82 @@
         <button onclick="notifyAll()">שלח הודעה</button>
         <div class="msg" id="msg-notify"></div>
     </div>
+
+    <div class="card" id="section-host" style="display:none">
+        <h2 style="margin-bottom:16px;font-size:16px">שליחת הזמנה למארח</h2>
+        <div class="row">
+            <div><label>מזהה אירוע</label><input type="number" id="h-id"></div>
+        </div>
+        <label>תוכן ההזמנה</label>
+        <textarea id="h-content" rows="3"></textarea>
+        <button onclick="inviteHost()">שלח הזמנה למארח</button>
+        <div class="msg" id="msg-host"></div>
+    </div>
+
+    <div class="card" id="section-update" style="display:none">
+        <h2 style="margin-bottom:16px;font-size:16px">עדכון אירוע קיים</h2>
+        <div class="row">
+            <div><label>מזהה אירוע לעדכון</label><input type="number" id="u-id"></div>
+            <div><label>כותרת חדשה</label><input type="text" id="u-title"></div>
+        </div>
+        <div class="row">
+            <div><label>מיקום חדש</label><input type="text" id="u-location"></div>
+            <div><label>תאריך חדש</label><input type="date" id="u-date"></div>
+        </div>
+        <label>סיבת השינוי (תשלח למשתתפים)</label>
+        <input type="text" id="u-reason">
+        <button onclick="updateEvent()">עדכן אירוע</button>
+        <div class="msg" id="msg-update"></div>
+    </div>
 </div>
 <script src="api.js"></script>
 <script>
     requireAuth();
+    const role = getRole();
+    const uid = +getUserId();
+
+    // ניהול ניווט לפי תפקיד
+    if (role === 'Host') {
+        document.getElementById('nav-participants').style.display = 'none';
+        document.getElementById('nav-polls').style.display = 'none';
+        document.getElementById('nav-finance').style.display = 'none';
+        document.getElementById('host-info').style.display = 'block';
+    }
+
+    if (role === 'Manager') {
+        document.getElementById('section-create').style.display = 'block';
+        document.getElementById('section-notify').style.display = 'block';
+        document.getElementById('section-host').style.display = 'block';
+        document.getElementById('section-update').style.display = 'block';
+    }
+
+    async function loadMyEvents() {
+        const el = document.getElementById('my-events-table');
+        const res = await apiFetch('/api/events');
+        if (!res.ok) { el.innerHTML = '<div class="msg err">שגיאה בטעינת אירועים.</div>'; return; }
+        const data = await res.json();
+        if (!data.length) { el.innerHTML = '<p style="color:#888">אין אירועים.</p>'; return; }
+        el.innerHTML = `<table><tr><th>מזהה</th><th>כותרת</th><th>תאריך</th><th>מיקום</th></tr>
+            ${data.map(e => `<tr style="cursor:pointer" onclick="viewEventById(${e.id})">
+                <td>${e.id}</td><td>${e.title}</td>
+                <td>${new Date(e.date).toLocaleDateString('he-IL')}</td>
+                <td>${e.location}</td></tr>`).join('')}</table>
+            <p style="font-size:12px;color:#888;margin-top:6px">לחץ על שורה לצפייה בפרטים</p>`;
+    }
+
+    function viewEventById(id) {
+        document.getElementById('view-id').value = id;
+        loadEvent();
+        document.getElementById('section-view').scrollIntoView({ behavior: 'smooth' });
+    }
 
     async function loadEvent() {
         const id = document.getElementById('view-id').value;
-        const res = await apiFetch(`/api/events/${id}`);
-        const data = await res.json();
         const el = document.getElementById('event-details');
-        if (!res.ok) { el.innerHTML = `<div class="msg err">${data.error || 'לא נמצא'}</div>`; return; }
+        if (!id) { el.innerHTML = '<div class="msg err">נא להזין מזהה אירוע.</div>'; return; }
+        const res = await apiFetch(`/api/events/${id}`);
+        if (!res.ok) { el.innerHTML = '<div class="msg err">האירוע לא נמצא.</div>'; return; }
+        const data = await res.json();
         el.innerHTML = `
             <table><tr><th>שדה</th><th>ערך</th></tr>
             <tr><td>מזהה</td><td>${data.id}</td></tr>
@@ -77,35 +180,119 @@
             <tr><td>תיאור</td><td>${data.description}</td></tr>
             <tr><td>תאריך</td><td>${new Date(data.date).toLocaleDateString('he-IL')}</td></tr>
             <tr><td>מיקום</td><td>${data.location}</td></tr>
-            <tr><td>מנהל</td><td>${data.managerId}</td></tr>
-            <tr><td>מארח</td><td>${data.hostId}</td></tr>
-            <tr><td>משתתפים</td><td>${data.participantIds?.join(', ')}</td></tr>
+            <tr><td>מנהל (מזהה)</td><td>${data.managerId}</td></tr>
+            <tr><td>מארח (מזהה)</td><td>${data.hostId}</td></tr>
+            ${role !== 'Host' ? `<tr><td>משתתפים</td><td>${data.participantIds?.join(', ') || '–'}</td></tr>` : ''}
             </table>`;
     }
 
-    async function createEvent() {
+    async function registerHost() {
+        const msg = document.getElementById('msg-host-reg');
+        const id    = +document.getElementById('c-host-id').value;
+        const name  = document.getElementById('c-host-name').value.trim();
+        const email = document.getElementById('c-host-email').value.trim();
+        if (!id || !name || !email) return showMsg(msg, 'נא למלא את כל שדות המארח.', true);
+        const res = await apiFetch('/api/person/host', 'POST', { id, name, email });
+        if (res.ok) {
+            showMsg(msg, `המארח "${name}" נרשם בהצלחה! מזהה: ${id}`);
+            // מלא אוטומטית את שדה "מזהה מארח קיים"
+            document.getElementById('c-host-existing').value = id;
+        } else {
+            const d = await res.json();
+            showMsg(msg, d.error || 'שגיאה ברישום המארח.', true);
+        }
+    }
+
+    async function submitNewEvent() {
         const msg = document.getElementById('msg-create');
+        const title = document.getElementById('c-title').value.trim();
+        const date  = document.getElementById('c-date').value;
+        if (!title) return showMsg(msg, 'כותרת האירוע היא שדה חובה.', true);
+        if (!date)  return showMsg(msg, 'תאריך האירוע הוא שדה חובה.', true);
+
+        // ID אוטומטי אם לא הוזן — מספר גדול כדי להימנע מהתנגשות עם seed data
+        let id = +document.getElementById('c-id').value;
+        if (!id || id <= 0) id = Math.floor(Date.now() / 1000) % 1000000 + 1000;
+
+        const hostId = +document.getElementById('c-host-existing').value || 0;
+        const price  = +document.getElementById('c-price').value || 0;
+
         const body = {
-            id: +document.getElementById('c-id').value,
-            title: document.getElementById('c-title').value,
-            description: document.getElementById('c-desc').value,
-            location: document.getElementById('c-location').value,
-            date: document.getElementById('c-date').value,
-            managerId: +document.getElementById('c-manager').value,
-            hostId: +document.getElementById('c-host').value,
-            participantIds: [], vendorIds: [], pollIds: []
+            id,
+            title,
+            description: document.getElementById('c-desc').value.trim() || '',
+            location: document.getElementById('c-location').value.trim() || '',
+            date,
+            managerId: uid,
+            hostId,
+            participantIds: [],
+            vendorIds: [],
+            pollIds: []
         };
+
+        // אם מחיר הוזן, שמור בתיאור (המודל לא מכיל Price — זה ה-design)
+        if (price > 0)
+            body.description = `${body.description}${body.description ? ' | ' : ''}מחיר למשתתף: ₪${price}`;
+
         const res = await apiFetch('/api/events', 'POST', body);
-        if (res.ok) showMsg(msg, 'האירוע נוצר בהצלחה!');
-        else { const d = await res.json(); showMsg(msg, d.error || 'שגיאה', true); }
+        if (res.ok) {
+            showMsg(msg, `האירוע "${title}" נוצר בהצלחה! מזהה: ${id}`);
+            // נקה שדות
+            ['c-id','c-title','c-desc','c-location','c-date','c-host-existing','c-price',
+             'c-host-id','c-host-name','c-host-email']
+                .forEach(f => { const el = document.getElementById(f); if(el) el.value = ''; });
+        }
+        else { const d = await res.json(); showMsg(msg, d.error || 'שגיאה ביצירת האירוע.', true); }
     }
 
     async function notifyAll() {
         const msg = document.getElementById('msg-notify');
         const id = document.getElementById('n-id').value;
+        if (!id) return showMsg(msg, 'נא להזין מזהה אירוע.', true);
+        const evRes = await apiFetch(`/api/events/${id}`);
+        if (!evRes.ok) return showMsg(msg, 'האירוע לא נמצא.', true);
+        const ev = await evRes.json();
+        if (ev.managerId !== uid) return showMsg(msg, 'אין לך הרשאה לשלוח הודעות לאירוע זה.', true);
         const body = { subject: document.getElementById('n-subject').value, message: document.getElementById('n-message').value };
         const res = await apiFetch(`/api/events/${id}/notify-all`, 'POST', body);
         if (res.ok) showMsg(msg, 'ההודעה נשלחה לכל המשתתפים.');
+        else { const d = await res.json(); showMsg(msg, d.error || 'שגיאה', true); }
+    }
+
+    async function inviteHost() {
+        const msg = document.getElementById('msg-host');
+        const id = document.getElementById('h-id').value;
+        if (!id) return showMsg(msg, 'נא להזין מזהה אירוע.', true);
+        const evRes = await apiFetch(`/api/events/${id}`);
+        if (!evRes.ok) return showMsg(msg, 'האירוע לא נמצא.', true);
+        const ev = await evRes.json();
+        if (ev.managerId !== uid) return showMsg(msg, 'אין לך הרשאה לאירוע זה.', true);
+        const content = document.getElementById('h-content').value;
+        const res = await apiFetch(`/api/events/${id}/invite-host`, 'POST', content);
+        if (res.ok) showMsg(msg, 'ההזמנה נשלחה למארח!');
+        else { const d = await res.json(); showMsg(msg, d.error || 'שגיאה', true); }
+    }
+
+    async function updateEvent() {
+        const msg = document.getElementById('msg-update');
+        const id = +document.getElementById('u-id').value;
+        if (!id) return showMsg(msg, 'נא להזין מזהה אירוע.', true);
+        const evRes = await apiFetch(`/api/events/${id}`);
+        if (!evRes.ok) return showMsg(msg, 'האירוע לא נמצא.', true);
+        const ev = await evRes.json();
+        if (ev.managerId !== uid) return showMsg(msg, 'אין לך הרשאה לעדכן אירוע זה.', true);
+        const title = document.getElementById('u-title').value;
+        const location = document.getElementById('u-location').value;
+        const date = document.getElementById('u-date').value;
+        const reason = document.getElementById('u-reason').value;
+        const updated = {
+            ...ev,
+            title: title || ev.title,
+            location: location || ev.location,
+            date: date || ev.date
+        };
+        const res = await apiFetch(`/api/events/${id}`, 'PUT', { updatedEvent: updated, changeDescription: reason });
+        if (res.ok) showMsg(msg, 'האירוע עודכן בהצלחה!');
         else { const d = await res.json(); showMsg(msg, d.error || 'שגיאה', true); }
     }
 </script>

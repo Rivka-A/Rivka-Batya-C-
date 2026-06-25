@@ -39,6 +39,8 @@ public class FinanceService
     {
         if (amount <= 0)
             throw new InvalidInputException("סכום התשלום חייב להיות גדול מאפס.");
+        if (amount > 1_000_000)
+            throw new InvalidInputException("סכום התשלום חורג מהמגבלה המותרת.");
 
         var participant = _participantRepo.GetById(participantId) ?? throw new NotFoundException("משתתף", participantId);
 
@@ -52,6 +54,8 @@ public class FinanceService
     {
         if (amount <= 0)
             throw new InvalidInputException("סכום החוב חייב להיות גדול מאפס.");
+        if (amount > 10_000_000)
+            throw new InvalidInputException("סכום החוב חורג מהמגבלה המותרת.");
 
         var vendor = _vendorRepo.GetById(vendorId) ?? throw new NotFoundException("ספק", vendorId);
 
@@ -93,6 +97,9 @@ public class FinanceService
 
     public async Task SendPaymentRemindersAsync(int eventId, string bankDetails)
     {
+        if (string.IsNullOrWhiteSpace(bankDetails))
+            throw new InvalidInputException("פרטי חשבון הבנק לא יכולים להיות ריקים.");
+
         var ev = _eventRepo.GetById(eventId) ?? throw new NotFoundException("אירוע", eventId);
 
         var tasks = _participantRepo.GetAll()

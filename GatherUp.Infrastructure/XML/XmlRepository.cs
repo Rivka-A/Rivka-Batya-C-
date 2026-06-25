@@ -26,6 +26,8 @@ namespace GatherUp.Infrastructure.XML
         public void Add(T entity)
         {
             var items = LoadAll();
+            if (items.Any(x => x.Id == entity.Id))
+                throw new GatherUp.Core.Exceptions.DuplicateEntityException(typeof(T).Name, entity.Id.ToString());
             items.Add(entity);
             SaveAll(items);
         }
@@ -44,15 +46,18 @@ namespace GatherUp.Infrastructure.XML
         {
             var items = LoadAll();
             var index = items.FindIndex(x => x.Id == entity.Id);
-            if (index >= 0)
-                items[index] = entity;
+            if (index < 0)
+                throw new GatherUp.Core.Exceptions.NotFoundException(typeof(T).Name, entity.Id);
+            items[index] = entity;
             SaveAll(items);
         }
 
         public void Delete(int id)
         {
             var items = LoadAll();
-            items.RemoveAll(x => x.Id == id);
+            var removed = items.RemoveAll(x => x.Id == id);
+            if (removed == 0)
+                throw new GatherUp.Core.Exceptions.NotFoundException(typeof(T).Name, id);
             SaveAll(items);
         }
     }

@@ -12,6 +12,10 @@
         .tile .icon { font-size: 36px; margin-bottom: 10px; }
         .tile .label { font-size: 15px; font-weight: 600; color: #2c3e50; }
         .welcome { font-size: 16px; color: #555; margin-bottom: 24px; }
+        .role-badge { display:inline-block; padding:3px 10px; border-radius:12px; font-size:12px; font-weight:600; margin-right:8px; }
+        .role-Manager { background:#dbeafe; color:#1e40af; }
+        .role-Participant { background:#dcfce7; color:#166534; }
+        .role-Host { background:#fef9c3; color:#854d0e; }
     </style>
 </head>
 <body>
@@ -21,33 +25,38 @@
     <a href="participants.html">משתתפים</a>
     <a href="polls.html">סקרים</a>
     <a href="finance.html">כספים</a>
+    <a href="notifications.html">🔔 התראות</a>
     <span class="logo">GatherUp</span>
     <button onclick="logout()" style="margin-right:8px;background:#e74c3c;padding:6px 14px">יציאה</button>
 </nav>
 <div class="container">
     <p class="welcome" id="welcome"></p>
     <h1>לוח בקרה</h1>
-    <div class="grid">
-        <div class="tile" onclick="location.href='events.html'">
-            <div class="icon">📅</div><div class="label">אירועים</div>
-        </div>
-        <div class="tile" onclick="location.href='participants.html'">
-            <div class="icon">👥</div><div class="label">משתתפים</div>
-        </div>
-        <div class="tile" onclick="location.href='polls.html'">
-            <div class="icon">📊</div><div class="label">סקרים</div>
-        </div>
-        <div class="tile" onclick="location.href='finance.html'">
-            <div class="icon">💰</div><div class="label">כספים</div>
-        </div>
-    </div>
+    <div class="grid" id="tiles"></div>
 </div>
 <script src="api.js"></script>
 <script>
     requireAuth();
     const role = getRole();
     const uid = getUserId();
-    document.getElementById('welcome').textContent = `שלום! מחובר כ-${role} (מזהה: ${uid})`;
+
+    const roleLabel = { Manager: 'מנהל אירוע', Participant: 'משתתף', Host: 'מארח' };
+    document.getElementById('welcome').innerHTML =
+        `שלום! <span class="role-badge role-${role}">${roleLabel[role] || role}</span> (מזהה: ${uid})`;
+
+    // אריחים לפי תפקיד
+    const allTiles = [
+        { href: 'events.html', icon: '📅', label: 'אירועים', roles: ['Manager', 'Host', 'Participant'] },
+        { href: 'participants.html', icon: '👥', label: 'משתתפים', roles: ['Manager', 'Participant'] },
+        { href: 'polls.html', icon: '📊', label: 'סקרים', roles: ['Manager', 'Participant'] },
+        { href: 'finance.html', icon: '💰', label: 'כספים', roles: ['Manager'] },
+    ];
+
+    document.getElementById('tiles').innerHTML = allTiles
+        .filter(t => t.roles.includes(role))
+        .map(t => `<div class="tile" onclick="location.href='${t.href}'">
+            <div class="icon">${t.icon}</div><div class="label">${t.label}</div>
+        </div>`).join('');
 </script>
 </body>
 </html>

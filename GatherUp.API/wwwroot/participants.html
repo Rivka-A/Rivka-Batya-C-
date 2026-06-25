@@ -12,6 +12,7 @@
     <a href="participants.html" class="active">משתתפים</a>
     <a href="polls.html">סקרים</a>
     <a href="finance.html">כספים</a>
+    <a href="notifications.html">🔔 התראות</a>
     <span class="logo">GatherUp</span>
     <button onclick="logout()" style="margin-right:8px;background:#e74c3c;padding:6px 14px">יציאה</button>
 </nav>
@@ -29,8 +30,8 @@
         <div id="participants-table"></div>
     </div>
 
-    <div class="card">
-        <h2 style="margin-bottom:16px;font-size:16px">הוספת משתתף לאירוע <span style="font-size:12px;color:#888">(מנהל בלבד)</span></h2>
+    <div class="card" id="section-add" style="display:none">
+        <h2 style="margin-bottom:16px;font-size:16px">הוספת משתתף לאירוע</h2>
         <div class="row">
             <div><label>מזהה אירוע</label><input type="number" id="add-event-id"></div>
             <div><label>מזהה משתתף</label><input type="number" id="add-id"></div>
@@ -43,12 +44,22 @@
         <div class="msg" id="msg-add"></div>
     </div>
 
-    <div class="card">
-        <h2 style="margin-bottom:16px;font-size:16px">אישור הגעה</h2>
+    <div class="card" id="section-confirm" style="display:none">
+        <h2 style="margin-bottom:16px;font-size:16px">הצטרפות לאירוע</h2>
+        <p style="font-size:13px;color:#555;margin-bottom:12px">מצטרף כ: <strong id="confirm-uid-label"></strong></p>
         <div class="row">
-            <div><label>מזהה משתתף</label><input type="number" id="confirm-id"></div>
+            <div><label>מזהה אירוע</label><input type="number" id="join-event-id" placeholder="501"></div>
+            <div style="display:flex;align-items:flex-end;padding-bottom:14px">
+                <button class="success" onclick="joinEvent()">הצטרף לאירוע</button>
+            </div>
+        </div>
+        <div class="msg" id="msg-join"></div>
+        <hr style="margin:16px 0;border:none;border-top:1px solid #eee">
+        <h2 style="margin-bottom:12px;font-size:16px">אישור הגעה לאירוע שאני כבר בו</h2>
+        <div class="row">
+            <div><label>מזהה אירוע</label><input type="number" id="confirm-event-id" placeholder="501"></div>
             <div>
-                <label>אישור הגעה</label>
+                <label>סטטוס</label>
                 <select id="confirm-status">
                     <option value="true">מגיע</option>
                     <option value="false">לא מגיע</option>
@@ -61,8 +72,27 @@
         <div class="msg" id="msg-confirm"></div>
     </div>
 
-    <div class="card">
-        <h2 style="margin-bottom:16px;font-size:16px">שליחת הזמנות לשאינם ענו <span style="font-size:12px;color:#888">(מנהל בלבד)</span></h2>
+    <!-- NotificationPreference: PollCreated=3, EventUpdated=4, ManagerMessage=5 -->
+    <div class="card" id="section-prefs" style="display:none">
+        <h2 style="margin-bottom:16px;font-size:16px">עדכון העדפות התראות</h2>
+        <p style="font-size:13px;color:#555;margin-bottom:12px">בחר אילו עדכונים תרצה לקבל למייל:</p>
+        <div style="margin-bottom:14px">
+            <label style="display:inline-flex;align-items:center;gap:8px;margin-bottom:8px">
+                <input type="checkbox" id="pref-event-updated" value="4"> שינויים בפרטי האירוע
+            </label><br>
+            <label style="display:inline-flex;align-items:center;gap:8px;margin-bottom:8px">
+                <input type="checkbox" id="pref-manager-msg" value="5"> הודעות ישירות מהמנהל
+            </label><br>
+            <label style="display:inline-flex;align-items:center;gap:8px">
+                <input type="checkbox" id="pref-poll-created" value="3"> התראות על סקרים חדשים
+            </label>
+        </div>
+        <button onclick="updatePreferences()">שמור העדפות</button>
+        <div class="msg" id="msg-prefs"></div>
+    </div>
+
+    <div class="card" id="section-invitations" style="display:none">
+        <h2 style="margin-bottom:16px;font-size:16px">שליחת הזמנות לשאינם ענו</h2>
         <div class="row">
             <div><label>מזהה אירוע</label><input type="number" id="inv-event-id"></div>
             <div><label>קישור להזמנה</label><input type="text" id="inv-link" placeholder="https://..."></div>
@@ -72,17 +102,53 @@
         </div>
         <div class="msg" id="msg-inv"></div>
     </div>
+
+    <div class="card" id="section-notify-pref" style="display:none">
+        <h2 style="margin-bottom:16px;font-size:16px">שליחת הודעה לפי העדפת תקשורת</h2>
+        <div class="row">
+            <div><label>מזהה אירוע</label><input type="number" id="np-event-id"></div>
+            <div>
+                <label>סוג העדפה</label>
+                <select id="np-pref">
+                    <option value="4">שינויים באירוע (EventUpdated)</option>
+                    <option value="5">הודעות ישירות (ManagerMessage)</option>
+                    <option value="3">סקרים חדשים (PollCreated)</option>
+                </select>
+            </div>
+        </div>
+        <div class="row">
+            <div><label>נושא</label><input type="text" id="np-subject"></div>
+        </div>
+        <label>הודעה</label>
+        <textarea id="np-message" rows="3"></textarea>
+        <button onclick="notifyByPreference()">שלח הודעה ממוקדת</button>
+        <div class="msg" id="msg-np"></div>
+    </div>
 </div>
 <script src="api.js"></script>
 <script>
     requireAuth();
+    const role = getRole();
+    const uid = +getUserId();
+
+    if (role === 'Manager') {
+        document.getElementById('section-add').style.display = 'block';
+        document.getElementById('section-invitations').style.display = 'block';
+        document.getElementById('section-notify-pref').style.display = 'block';
+    }
+    if (role === 'Participant') {
+        document.getElementById('section-confirm').style.display = 'block';
+        document.getElementById('section-prefs').style.display = 'block';
+        document.getElementById('confirm-uid-label').textContent = uid;
+    }
 
     async function loadParticipants() {
         const id = document.getElementById('list-event-id').value;
-        const res = await apiFetch(`/api/participants/by-event/${id}`);
-        const data = await res.json();
         const el = document.getElementById('participants-table');
-        if (!res.ok) { el.innerHTML = `<div class="msg err">${data.error || 'שגיאה'}</div>`; return; }
+        if (!id) { el.innerHTML = '<div class="msg err">נא להזין מזהה אירוע.</div>'; return; }
+        const res = await apiFetch(`/api/participants/by-event/${id}`);
+        if (!res.ok) { el.innerHTML = '<div class="msg err">האירוע לא נמצא.</div>'; return; }
+        const data = await res.json();
         if (!data.length) { el.innerHTML = '<p style="color:#888;margin-top:8px">אין משתתפים.</p>'; return; }
         el.innerHTML = `<table><tr><th>מזהה</th><th>שם</th><th>אימייל</th><th>הגעה</th><th>שילם</th></tr>
             ${data.map(p => `<tr><td>${p.id}</td><td>${p.name}</td><td>${p.email}</td>
@@ -103,12 +169,37 @@
         else { const d = await res.json(); showMsg(msg, d.error || 'שגיאה', true); }
     }
 
+    async function joinEvent() {
+        const msg = document.getElementById('msg-join');
+        const eventId = document.getElementById('join-event-id').value;
+        if (!eventId) return showMsg(msg, 'נא להזין מזהה אירוע.', true);
+        // שלב 1: הצטרף לאירוע
+        const r1 = await apiFetch(`/api/participants/join-event/${eventId}`, 'POST', {});
+        if (!r1.ok) { const d = await r1.json(); showMsg(msg, d.error || 'שגיאה בהצטרפות', true); return; }
+        // שלב 2: אשר הגעה אוטומטית
+        const r2 = await apiFetch(`/api/participants/${uid}/confirm/${eventId}`, 'PUT', true);
+        if (r2.ok) showMsg(msg, 'הצטרפת לאירוע ואישרת הגעה! האירוע יופיע ברשימת האירועים שלך.');
+        else { const d = await r2.json(); showMsg(msg, d.error || 'שגיאה באישור הגעה', true); }
+    }
+
     async function confirmAttendance() {
         const msg = document.getElementById('msg-confirm');
-        const id = document.getElementById('confirm-id').value;
+        const eventId = document.getElementById('confirm-event-id').value;
+        if (!eventId) return showMsg(msg, 'נא להזין מזהה אירוע.', true);
         const isAttending = document.getElementById('confirm-status').value === 'true';
-        const res = await apiFetch(`/api/participants/${id}/confirm`, 'PUT', isAttending);
-        if (res.ok) showMsg(msg, 'הסטטוס עודכן בהצלחה!');
+        const res = await apiFetch(`/api/participants/${uid}/confirm/${eventId}`, 'PUT', isAttending);
+        if (res.ok) showMsg(msg, 'הסטטוס עודכן בהצלחה! האירוע יופיע עכשיו ברשימת האירועים שלך.');
+        else { const d = await res.json(); showMsg(msg, d.error || 'שגיאה', true); }
+    }
+
+    async function updatePreferences() {
+        const msg = document.getElementById('msg-prefs');
+        const prefs = [];
+        if (document.getElementById('pref-event-updated').checked) prefs.push(4);
+        if (document.getElementById('pref-manager-msg').checked) prefs.push(5);
+        if (document.getElementById('pref-poll-created').checked) prefs.push(3);
+        const res = await apiFetch(`/api/participants/${uid}/preferences`, 'PUT', prefs);
+        if (res.ok) showMsg(msg, 'ההעדפות עודכנו!');
         else { const d = await res.json(); showMsg(msg, d.error || 'שגיאה', true); }
     }
 
@@ -118,6 +209,19 @@
         const link = document.getElementById('inv-link').value;
         const res = await apiFetch(`/api/participants/by-event/${eventId}/send-invitations`, 'POST', link);
         if (res.ok) showMsg(msg, 'ההזמנות נשלחו!');
+        else { const d = await res.json(); showMsg(msg, d.error || 'שגיאה', true); }
+    }
+
+    async function notifyByPreference() {
+        const msg = document.getElementById('msg-np');
+        const eventId = document.getElementById('np-event-id').value;
+        const body = {
+            preference: +document.getElementById('np-pref').value,
+            subject: document.getElementById('np-subject').value,
+            message: document.getElementById('np-message').value
+        };
+        const res = await apiFetch(`/api/participants/by-event/${eventId}/notify-by-preference`, 'POST', body);
+        if (res.ok) showMsg(msg, 'ההודעה נשלחה למשתתפים הרלוונטיים!');
         else { const d = await res.json(); showMsg(msg, d.error || 'שגיאה', true); }
     }
 </script>
